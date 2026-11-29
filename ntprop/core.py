@@ -115,7 +115,7 @@ class NTPropertyHost:
 
 
 
-class NumberProperty(NTProperty, ty="Double"):
+class DoubleProperty(NTProperty, ty="Double"):
     def __init__(self, name: str, default: float | int = 0.0, readonly: bool = False, persistent: bool = False, **kwargs):
         super().__init__(name, default, readonly, persistent, **kwargs)
 
@@ -124,7 +124,35 @@ class NumberProperty(NTProperty, ty="Double"):
 
     def set(self, value: float | int):
         if type(value) is not float and type(value) is not int:
-            raise ValueError("Can not assign non-numeric to NumberProperty")
+            raise ValueError("Can not assign non-numeric to DoubleProperty")
+        super().set(value)
+NumberProperty = DoubleProperty
+
+class FloatProperty(NTProperty, ty="Float"):
+    def __init__(self, name: str, default: float | int = 0.0, readonly: bool = False, persistent: bool = False, **kwargs):
+        super().__init__(name, default, readonly, persistent, **kwargs)
+
+    def get(self) -> float:
+        return self._cached
+
+    def set(self, value: float | int):
+        if type(value) is not float and type(value) is not int:
+            raise ValueError("Can not assign non-numeric to FloatProperty")
+        super().set(value)
+
+class IntProperty(NTProperty, ty="Integer"):
+    def __init__(self, name: str, default: int = 0, strict: bool = False, readonly: bool = False, persistent: bool = False, **kwargs):
+        super().__init__(name, default, readonly, persistent, **kwargs)
+        self.strict = strict
+
+    def get(self) -> int:
+        return self._cached
+
+    def set(self, value: int):
+        if type(value) is not int or not self.strict and type(value) is not float:
+            raise ValueError("Can not assign non-numeric to IntegerProperty")
+        if not self.strict:
+            value = int(value)
         super().set(value)
 
 
@@ -157,4 +185,19 @@ class StringProperty(NTProperty, ty="String"):
             raise ValueError("Can not assign non-string to StringProperty in strict mode")
 
         value = str(value)
+        super().set(value)
+
+class RawProperty(NTProperty, ty="Raw"):
+    def __init__(self, name: str, default: bytes = bytes(), readonly = False, persistent: bool = False, **kwargs):
+        super().__init__(name, default, readonly, persistent, **kwargs)
+        self.strict = strict
+
+    def get(self) -> bytes:
+        return self._cached
+
+    def set(self, value: bytes | bytearray):
+        if type(value) is not bytes or type(value) is not bytearray:
+            raise ValueError("Can not assign non-bytes datay to a RawProperty")
+
+        value = bytes(value)
         super().set(value)
